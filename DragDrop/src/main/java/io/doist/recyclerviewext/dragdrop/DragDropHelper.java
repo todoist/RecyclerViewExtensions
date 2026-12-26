@@ -414,9 +414,12 @@ public class DragDropHelper extends RecyclerView.ItemDecoration
         // Clear current translation values to prevent them from being added on top of preInfo.
         setTranslation(viewHolder, 0f, 0f);
 
-        // Animate the move, stopping internally when done.
-        if (itemAnimator != null && itemAnimator.animatePersistence(viewHolder, preInfo, postInfo)) {
-            itemAnimator.runPendingAnimations();
+        if (itemAnimator != null) {
+            // RecyclerView releases this hold even when animatePersistence finishes synchronously.
+            viewHolder.setIsRecyclable(false);
+            if (itemAnimator.animatePersistence(viewHolder, preInfo, postInfo)) {
+                itemAnimator.runPendingAnimations();
+            }
         }
     }
 
